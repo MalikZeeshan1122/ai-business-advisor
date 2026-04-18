@@ -5,7 +5,7 @@
 ![Anthropic](https://img.shields.io/badge/Anthropic_Claude-150418?style=for-the-badge&logo=anthropic&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
 
-A production-style **Retrieval-Augmented Generation (RAG) System** that forecasts loan defaults by semantically comparing prospective applicants against a historical benchmark dataset. Currently engineered to process the Kaggle *Credit Risk Analysis* dataset containing over 32,000 real-world loan profiles.
+A production-style **Retrieval-Augmented Generation (RAG) System** that forecasts loan defaults by semantically comparing prospective applicants against a historical benchmark dataset. Currently engineered to process the [Kaggle *Credit Risk Analysis* Dataset](https://www.kaggle.com/datasets/nanditapore/credit-risk-analysis/code) containing over 32,000 real-world loan profiles.
 
 ## System Architecture
 
