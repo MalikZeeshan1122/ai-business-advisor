@@ -1,8 +1,61 @@
 # AI Credit Risk Advisor (RAG Engine)
 
+![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)
+![Python](https://img.shields.io/badge/Python-3.14-blue?style=for-the-badge&logo=python&logoColor=white)
+![Anthropic](https://img.shields.io/badge/Anthropic_Claude-150418?style=for-the-badge&logo=anthropic&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
+
 A production-style **Retrieval-Augmented Generation (RAG) System** that forecasts loan defaults by semantically comparing prospective applicants against a historical benchmark dataset. Currently engineered to process the Kaggle *Credit Risk Analysis* dataset containing over 32,000 real-world loan profiles.
 
-## Core Architecture
+## System Architecture
+
+```mermaid
+flowchart TD
+    %% Define Styles
+    classDef client fill:#2d3748,stroke:#4a5568,stroke-width:2px,color:#fff
+    classDef api fill:#2b6cb0,stroke:#63b3ed,stroke-width:2px,color:#fff
+    classDef rag fill:#2c7a7b,stroke:#4fd1c5,stroke-width:2px,color:#fff
+    classDef data fill:#c05621,stroke:#fbd38d,stroke-width:2px,color:#fff
+    classDef llm fill:#553c9a,stroke:#b794f4,stroke-width:2px,color:#fff
+
+    subgraph "Client Layer"
+        User(["User / Frontend"]):::client
+    end
+
+    subgraph "API Layer (FastAPI)"
+        Endpoint["POST /analyze-credit-risk"]:::api
+        Validator["Pydantic Schema Validation"]:::api
+    end
+
+    subgraph "Retrieval Layer (RAG)"
+        Embedder["Dense Embedder (MiniLM-L6-v2)"]:::rag
+        Retriever["Vector Similarity Retriever"]:::rag
+    end
+
+    subgraph "Data Layer (Supabase)"
+        DB[("Supabase pgvector\n(Credit Profiles)")]:::data
+    end
+
+    subgraph "LLM Intelligence Layer"
+        PromptBuilder["Prompt Structuring Engine"]:::llm
+        Claude["Anthropic Claude 3.5\n(Tool Use Enforced)"]:::llm
+    end
+
+    %% Workflows
+    User -- "JSON Payload (Age, Income, Home, Intent)" --> Endpoint
+    Endpoint -- "Validates Payload" --> Validator
+    Validator -- "Applicant Narrative" --> Embedder
+    Embedder -- "384-dimensional Vector" --> Retriever
+    Retriever -- "Top-K Search + Metadata Filters" --> DB
+    DB -- "Similar Historical Case Studies" --> Retriever
+    Retriever -- "RAG Context" --> PromptBuilder
+    Validator -- "User Context" --> PromptBuilder
+    PromptBuilder -- "System Prompt + Context" --> Claude
+    Claude -- "Structured JSON (Summary, Insights, Actions)" --> Endpoint
+    Endpoint -- "REST API Response" --> User
+```
+
+## Core Infrastructure
 
 This project handles the complete RAG lifecycle:
 1. **Data Ingestion (`data_pipeline/ingestion.py`)**: Seamlessly downloads the historical dataset via `kagglehub`, loops through tabular rows (Age, Income, Home status, Default Outcome), and transforms them into natural language narrative paragraphs.
